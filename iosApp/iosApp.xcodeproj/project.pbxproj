@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		1402CB98309B1B7900FBAC0B /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 1402CB97309B1B7900FBAC0B /* FirebaseAuth */; };
 		1402CBB7309B1F6800FBAC0B /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 1402CBB6309B1F6800FBAC0B /* FirebaseCore */; };
+		145C8D5C30A83E5300FC169F /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 145C8D5B30A83E5300FC169F /* FirebaseFirestore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -48,6 +49,7 @@
 			files = (
 				1402CBB7309B1F6800FBAC0B /* FirebaseCore in Frameworks */,
 				1402CB98309B1B7900FBAC0B /* FirebaseAuth in Frameworks */,
+				145C8D5C30A83E5300FC169F /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -102,6 +104,7 @@
 			packageProductDependencies = (
 				1402CB97309B1B7900FBAC0B /* FirebaseAuth */,
 				1402CBB6309B1F6800FBAC0B /* FirebaseCore */,
+				145C8D5B30A83E5300FC169F /* FirebaseFirestore */,
 			);
 			productName = iosApp;
 			productReference = D57BD054B74A9C5CF11B77FF /* CCLShift.app */;
@@ -410,6 +413,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1402CB96309B1B7900FBAC0B /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseCore;
+		};
+		145C8D5B30A83E5300FC169F /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1402CB96309B1B7900FBAC0B /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

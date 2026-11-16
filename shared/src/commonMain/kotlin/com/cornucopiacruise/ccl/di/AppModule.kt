@@ -1,8 +1,8 @@
 package com.cornucopiacruise.ccl.di
 
-import com.cornucopiacruise.ccl.feature.app.data.AppRepositoryImpl
+import com.cornucopiacruise.ccl.feature.app.data.repository.AppRepositoryImpl
 import com.cornucopiacruise.ccl.feature.app.domain.repository.AppRepository
-import com.cornucopiacruise.ccl.feature.app.domain.usecase.ObserveUserUseCase
+import com.cornucopiacruise.ccl.feature.app.domain.usecase.ObserveAuthUserUseCase
 import com.cornucopiacruise.ccl.feature.app.presentation.AppViewModel
 import com.cornucopiacruise.ccl.feature.auth.data.AuthRepositoryImpl
 import com.cornucopiacruise.ccl.feature.auth.domain.repository.AuthRepository
@@ -23,7 +23,7 @@ val appModule = module {
     single<AppRepository> { AppRepositoryImpl(get()) }
     single<AuthRepository> { AuthRepositoryImpl(get(), get()) }
 
-    factoryOf(::ObserveUserUseCase)
+    factoryOf(::ObserveAuthUserUseCase)
     factoryOf(::RegisterUseCase)
     factoryOf(::LoginUseCase)
 

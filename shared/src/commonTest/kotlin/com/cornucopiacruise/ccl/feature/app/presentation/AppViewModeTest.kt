@@ -1,8 +1,8 @@
 package com.cornucopiacruise.ccl.feature.app.presentation
 
-import com.cornucopiacruise.ccl.feature.app.domain.User
+import com.cornucopiacruise.ccl.feature.app.domain.user.AuthUser
 import com.cornucopiacruise.ccl.feature.app.domain.repository.FakeAppRepository
-import com.cornucopiacruise.ccl.feature.app.domain.usecase.ObserveUserUseCase
+import com.cornucopiacruise.ccl.feature.app.domain.usecase.ObserveAuthUserUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -27,7 +27,7 @@ class AppViewModeTest {
     }
 
     private fun createViewModel(repository: FakeAppRepository = FakeAppRepository()): AppViewModel =
-        AppViewModel(ObserveUserUseCase(repository))
+        AppViewModel(ObserveAuthUserUseCase(repository))
 
     @Test
     fun `session is loading until repository emits`() {
@@ -41,7 +41,7 @@ class AppViewModeTest {
         val repository = FakeAppRepository()
         val viewModel = createViewModel(repository)
 
-        repository.emitUser(User("uid-1"))
+        repository.emitUser(AuthUser("uid-1"))
 
         assertEquals(AppSessionState.SignedIn, viewModel.sessionState.value)
     }
@@ -61,7 +61,7 @@ class AppViewModeTest {
         val repository = FakeAppRepository()
         val viewModel = createViewModel(repository)
 
-        repository.emitUser(User("uid-1"))
+        repository.emitUser(AuthUser("uid-1"))
         assertEquals(AppSessionState.SignedIn, viewModel.sessionState.value)
 
         repository.emitUser(null)
