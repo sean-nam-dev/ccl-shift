@@ -1,8 +1,9 @@
 package com.cornucopiacruise.ccl.feature.app.presentation
 
-import com.cornucopiacruise.ccl.feature.app.domain.user.AuthUser
+import com.cornucopiacruise.ccl.feature.core.session.domain.AppSessionState
+import com.cornucopiacruise.ccl.feature.app.AppViewModel
 import com.cornucopiacruise.ccl.feature.app.domain.repository.FakeAppRepository
-import com.cornucopiacruise.ccl.feature.app.domain.usecase.ObserveAuthUserUseCase
+import com.cornucopiacruise.ccl.feature.app.ObserveAppSessionStateUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -27,7 +28,7 @@ class AppViewModeTest {
     }
 
     private fun createViewModel(repository: FakeAppRepository = FakeAppRepository()): AppViewModel =
-        AppViewModel(ObserveAuthUserUseCase(repository))
+        AppViewModel(ObserveAppSessionStateUseCase(repository))
 
     @Test
     fun `session is loading until repository emits`() {

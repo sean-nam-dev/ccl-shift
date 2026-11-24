@@ -18,8 +18,8 @@ import cclshift.shared.generated.resources.Res
 import cclshift.shared.generated.resources.log_in
 import cclshift.shared.generated.resources.or
 import cclshift.shared.generated.resources.register
-import com.cornucopiacruise.ccl.core.presentation.theme.CCLShiftTheme
-import com.cornucopiacruise.ccl.core.presentation.theme.dimens
+import com.cornucopiacruise.ccl.ui.theme.CCLShiftTheme
+import com.cornucopiacruise.ccl.ui.theme.dimens
 import com.cornucopiacruise.ccl.feature.auth.presentation.component.AppFilledButton
 import com.cornucopiacruise.ccl.feature.auth.presentation.component.AppOutlinedButton
 import com.cornucopiacruise.ccl.feature.auth.presentation.component.EmailOutlinedTextField
@@ -34,7 +34,12 @@ fun LoginUI(
     onEvent: (LoginEvent) -> Unit
 ) {
     Scaffold(
-        snackbarHost = { SnackbarHost(snackBarHostState) }
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackBarHostState,
+                modifier = Modifier.imePadding()
+            )
+        }
     ) { paddingValues ->
         Column(
             modifier = Modifier

@@ -1,8 +1,8 @@
 package com.cornucopiacruise.ccl
 
 import androidx.compose.runtime.Composable
-import com.cornucopiacruise.ccl.core.log.AppConfig
-import com.cornucopiacruise.ccl.core.presentation.theme.CCLShiftTheme
+import com.cornucopiacruise.ccl.log.AppConfig
+import com.cornucopiacruise.ccl.ui.theme.CCLShiftTheme
 import com.cornucopiacruise.ccl.di.appModule
 import com.cornucopiacruise.ccl.di.loggerModule
 import com.cornucopiacruise.ccl.navigation.NavGraph

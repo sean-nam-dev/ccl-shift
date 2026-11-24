@@ -4,7 +4,7 @@ import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
 import co.touchlab.kermit.loggerConfigInit
 import co.touchlab.kermit.platformLogWriter
-import com.cornucopiacruise.ccl.core.log.AppConfig
+import com.cornucopiacruise.ccl.log.AppConfig
 import org.koin.dsl.module
 
 val loggerModule = module {

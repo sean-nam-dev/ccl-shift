@@ -15,22 +15,23 @@ import org.koin.compose.viewmodel.koinViewModel
 fun RegisterScreen(
     viewModel: RegisterViewModel = koinViewModel(),
     onNavigateToLogin: () -> Unit,
-    onNavigateToHome: () -> Unit
+    onNavigateToVerification: (String) -> Unit = {}
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle()
     val snackBarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                is RegisterEffect.NavigateToHome -> onNavigateToHome()
-                is RegisterEffect.NavigateToLogin -> onNavigateToLogin()
+                is RegisterEffect.NavigateToVerification -> {
+                    onNavigateToVerification(state.value.email)
+                }
+                is RegisterEffect.NavigateToLogin -> {
+                    onNavigateToLogin()
+                }
                 is RegisterEffect.ShowAuthError -> {
-                    scope.launch {
-                        val message = getString(effect.error.messageRes())
-                        snackBarHostState.showSnackbar(message)
-                    }
+                    val message = getString(effect.error.messageRes())
+                    snackBarHostState.showSnackbar(message)
                 }
             }
         }

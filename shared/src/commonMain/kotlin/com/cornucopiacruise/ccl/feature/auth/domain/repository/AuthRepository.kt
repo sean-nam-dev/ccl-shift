@@ -1,20 +1,9 @@
 package com.cornucopiacruise.ccl.feature.auth.domain.repository
 
+import com.cornucopiacruise.ccl.feature.auth.domain.model.AuthResult
+
 interface AuthRepository {
     suspend fun register(fullName: String, email: String, password: String): AuthResult
     suspend fun login(email: String, password: String): AuthResult
-}
-
-sealed class AuthResult {
-
-    data object Success : AuthResult()
-
-    data class Failure(val reason: AuthError) : AuthResult()
-}
-
-enum class AuthError {
-    EMAIL_ALREADY_IN_USE,
-    INVALID_CREDENTIALS,
-    NETWORK,
-    UNKNOWN
+    suspend fun resendVerification(): AuthResult
 }

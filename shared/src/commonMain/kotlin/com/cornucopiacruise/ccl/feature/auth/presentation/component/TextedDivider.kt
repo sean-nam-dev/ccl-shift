@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.cornucopiacruise.ccl.core.presentation.theme.dimens
+import com.cornucopiacruise.ccl.ui.theme.dimens
 import com.cornucopiacruise.ccl.feature.util.PreviewScaffold
 
 @Composable

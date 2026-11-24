@@ -3,10 +3,10 @@ package com.cornucopiacruise.ccl.feature.auth.presentation.register
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import com.cornucopiacruise.ccl.feature.auth.domain.repository.AuthError
-import com.cornucopiacruise.ccl.feature.auth.domain.repository.AuthResult
 import com.cornucopiacruise.ccl.feature.auth.domain.usecase.RegisterUseCase
-import com.cornucopiacruise.ccl.core.domain.EmailError
+import com.cornucopiacruise.ccl.feature.util.EmailError
+import com.cornucopiacruise.ccl.feature.auth.domain.model.AuthError
+import com.cornucopiacruise.ccl.feature.auth.domain.model.AuthResult
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -63,6 +63,7 @@ class RegisterViewModel(
 
         log.i { "Loading started" }
         _state.update { it.copy(isLoading = true) }
+
         viewModelScope.launch {
             val result = registerUseCase(
                 fullName = _state.value.fullName,
@@ -70,16 +71,20 @@ class RegisterViewModel(
                 password = _state.value.password
             )
 
+            log.i { "Loading finished" }
             _state.update { it.copy(isLoading = false) }
 
             when (result) {
                 is AuthResult.Success -> {
-                    log.i { "Success" }
-                    _effects.trySend(RegisterEffect.NavigateToHome)
+                    log.a { "Unexpected behavior" }
                 }
                 is AuthResult.Failure -> {
                     log.w { "Failed with ${result.reason}" }
                     handleFailure(result.reason)
+                }
+                is AuthResult.VerificationRequired -> {
+                    log.i { "Verification required" }
+                    _effects.trySend(RegisterEffect.NavigateToVerification)
                 }
             }
         }

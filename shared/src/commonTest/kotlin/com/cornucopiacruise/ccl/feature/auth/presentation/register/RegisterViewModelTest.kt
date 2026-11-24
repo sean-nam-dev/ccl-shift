@@ -7,9 +7,9 @@ import com.cornucopiacruise.ccl.feature.auth.domain.repository.AuthRepository
 import com.cornucopiacruise.ccl.feature.auth.domain.repository.AuthResult
 import com.cornucopiacruise.ccl.feature.auth.domain.repository.FakeAuthRepository
 import com.cornucopiacruise.ccl.feature.auth.domain.usecase.RegisterUseCase
-import com.cornucopiacruise.ccl.core.domain.EmailError
-import com.cornucopiacruise.ccl.core.domain.FullNameError
-import com.cornucopiacruise.ccl.core.domain.PasswordError
+import com.cornucopiacruise.ccl.feature.util.EmailError
+import com.cornucopiacruise.ccl.feature.util.FullNameError
+import com.cornucopiacruise.ccl.feature.util.PasswordError
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

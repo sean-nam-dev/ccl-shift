@@ -1,11 +1,11 @@
 package com.cornucopiacruise.ccl.feature.auth.presentation.register
 
-import com.cornucopiacruise.ccl.core.domain.EmailError
-import com.cornucopiacruise.ccl.core.domain.FullNameError
-import com.cornucopiacruise.ccl.core.domain.PasswordError
-import com.cornucopiacruise.ccl.core.domain.validateEmail
-import com.cornucopiacruise.ccl.core.domain.validateFullName
-import com.cornucopiacruise.ccl.core.domain.validatePassword
+import com.cornucopiacruise.ccl.feature.util.EmailError
+import com.cornucopiacruise.ccl.feature.util.FullNameError
+import com.cornucopiacruise.ccl.feature.util.PasswordError
+import com.cornucopiacruise.ccl.feature.util.validateEmail
+import com.cornucopiacruise.ccl.feature.util.validateFullName
+import com.cornucopiacruise.ccl.feature.util.validatePassword
 
 data class RegisterState(
     val fullName: String = "",

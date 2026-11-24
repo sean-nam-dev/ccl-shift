@@ -1,28 +1,61 @@
+
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() { return request.auth != null; }
-    function profilePath(uid) { return /databases/$(database)/documents/users/$(uid); }
-    function me() { return get(profilePath(request.auth.uid)).data; }
-    function isActive() {
-      return signedIn() && exists(profilePath(request.auth.uid)) && me().status == 'ACTIVE';
+    function signedIn() {
+      return request.auth != null;
     }
-    function isHead() { return isActive() && me().isHeadManager == true; }
+
+    function emailVerified() {
+      return signedIn()
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function profilePath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function me() {
+      return get(profilePath(request.auth.uid)).data;
+    }
+
+    function isActive() {
+      return emailVerified()
+        && exists(profilePath(request.auth.uid))
+        && me().status == 'ACTIVE';
+    }
+
+    function isHead() {
+      return isActive() && me().isHeadManager == true;
+    }
+
     function can(permission) {
-      return isHead() || (isActive() && permission in me().permissions);
+      return isHead()
+        || (isActive() && permission in me().permissions);
     }
 
     match /users/{uid} {
+
       allow get: if signedIn() && request.auth.uid == uid;
-      allow get, list: if isActive() && resource.data.status == 'ACTIVE';
+
+      allow get, list: if isActive()
+        && resource.data.status == 'ACTIVE';
+
       allow get, list: if isHead();
 
-      allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['fullName','status','titleId','roles',
-             'permissions','isHeadManager','createdAt','approvedAt','approvedBy'])
-        && request.resource.data.keys().hasAll(['fullName','status','roles',
-             'permissions','isHeadManager','createdAt'])
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'fullName', 'status', 'titleId', 'roles',
+          'permissions', 'isHeadManager', 'createdAt',
+          'approvedAt', 'approvedBy'
+        ])
+        && request.resource.data.keys().hasAll([
+          'fullName', 'status', 'roles',
+          'permissions', 'isHeadManager', 'createdAt'
+        ])
         && request.resource.data.fullName is string
         && request.resource.data.fullName.size() > 0
         && request.resource.data.fullName.size() <= 100
@@ -33,41 +66,63 @@ service cloud.firestore {
         && request.resource.data.get('titleId', null) == null
         && request.resource.data.createdAt == request.time;
 
-      allow update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName'])
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data)
+             .affectedKeys().hasOnly(['fullName'])
         && request.resource.data.fullName is string
         && request.resource.data.fullName.size() > 0
         && request.resource.data.fullName.size() <= 100;
 
       allow update: if isHead()
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['status','titleId','roles','permissions','approvedAt','approvedBy'])
-        && request.resource.data.status in ['PENDING','ACTIVE','DISABLED']
-        && request.resource.data.roles.hasOnly(['WAITER','BARTENDER','MANAGER'])
-        && request.resource.data.permissions
-             .hasOnly(['VIEW_ALL_SCHEDULES','VIEW_STAFF_CONTACTS','MANAGE_SHIFTS']);
+        && request.resource.data.diff(resource.data)
+             .affectedKeys()
+             .hasOnly([
+               'status', 'titleId', 'roles',
+               'permissions', 'approvedAt', 'approvedBy'
+             ])
+        && request.resource.data.status
+             in ['PENDING', 'ACTIVE', 'DISABLED']
+        && request.resource.data.roles.hasOnly([
+          'WAITER', 'BARTENDER', 'MANAGER'
+        ])
+        && request.resource.data.permissions.hasOnly([
+          'VIEW_ALL_SCHEDULES',
+          'VIEW_STAFF_CONTACTS',
+          'MANAGE_SHIFTS'
+        ]);
 
       allow delete: if false;
     }
 
     match /contacts/{uid} {
-      allow get: if signedIn() && request.auth.uid == uid;
+
+      // Only verified users can access their contacts.
+      allow get: if emailVerified()
+        && request.auth.uid == uid;
+
       allow get, list: if can('VIEW_STAFF_CONTACTS');
 
-      allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['email','phone'])
+      allow create, update: if emailVerified()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'phone'])
         && request.resource.data.email == request.auth.token.email;
 
       allow delete: if false;
     }
 
     match /titles/{titleId} {
+
       allow read: if isActive();
+
       allow create, update: if isHead()
-        && request.resource.data.keys().hasOnly(['name','archived','createdBy','createdAt'])
+        && request.resource.data.keys().hasOnly([
+          'name', 'archived', 'createdBy', 'createdAt'
+        ])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 60;
+
       allow delete: if false;
     }
   }

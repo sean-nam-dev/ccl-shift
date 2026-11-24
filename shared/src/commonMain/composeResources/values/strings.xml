@@ -9,8 +9,13 @@
     <string name="register">Register</string>
     <string name="log_in">Log In</string>
     <string name="or">Or</string>
+    <string name="resend_verification_to">Resend verification to</string>
+    <string name="i_verified_my_email">I verified my email</string>
+
     <string name="email_already_in_use">Email already in use</string>
     <string name="network_error">Network error</string>
     <string name="unknown_error">Unknown error</string>
     <string name="invalid_credentials">Invalid credentials</string>"
+    <string name="user_with_such_email">User with such email does not exist</string>
+    <string name="email_is_not_verified">Email is not verified</string>
 </resources>

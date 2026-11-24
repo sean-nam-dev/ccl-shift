@@ -1,7 +1,7 @@
 package com.cornucopiacruise.ccl.feature.auth.domain.usecase
 
+import com.cornucopiacruise.ccl.feature.auth.domain.model.AuthResult
 import com.cornucopiacruise.ccl.feature.auth.domain.repository.AuthRepository
-import com.cornucopiacruise.ccl.feature.auth.domain.repository.AuthResult
 
 class LoginUseCase(
     private val authRepository: AuthRepository

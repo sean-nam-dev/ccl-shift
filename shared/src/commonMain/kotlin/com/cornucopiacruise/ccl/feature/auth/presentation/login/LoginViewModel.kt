@@ -3,7 +3,7 @@ package com.cornucopiacruise.ccl.feature.auth.presentation.login
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import com.cornucopiacruise.ccl.feature.auth.domain.repository.AuthResult
+import com.cornucopiacruise.ccl.feature.auth.domain.model.AuthResult
 import com.cornucopiacruise.ccl.feature.auth.domain.usecase.LoginUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,12 +56,14 @@ class LoginViewModel(
 
         log.i { "Loading started" }
         _state.update { it.copy(isLoading = true) }
+
         viewModelScope.launch {
             val result = loginUseCase(
                 email = _state.value.email,
                 password = _state.value.password
             )
 
+            log.i { "Loading finished" }
             _state.update { it.copy(isLoading = false) }
 
             when (result) {
@@ -72,6 +74,10 @@ class LoginViewModel(
                 is AuthResult.Failure -> {
                     log.w { "Failed with ${result.reason}" }
                     _effects.trySend(LoginEffect.ShowAuthError(result.reason))
+                }
+                AuthResult.VerificationRequired -> {
+                    log.d { "Verification Required" }
+                    _effects.trySend(LoginEffect.NavigateToVerification)
                 }
             }
         }
