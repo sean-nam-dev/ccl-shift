@@ -1,11 +1,11 @@
 package com.cornucopiacruise.ccl.feature.auth.presentation.register
 
-import com.cornucopiacruise.ccl.feature.util.EmailError
-import com.cornucopiacruise.ccl.feature.util.FullNameError
-import com.cornucopiacruise.ccl.feature.util.PasswordError
-import com.cornucopiacruise.ccl.feature.util.validateEmail
-import com.cornucopiacruise.ccl.feature.util.validateFullName
-import com.cornucopiacruise.ccl.feature.util.validatePassword
+import com.cornucopiacruise.ccl.feature.core.util.EmailError
+import com.cornucopiacruise.ccl.feature.core.util.FullNameError
+import com.cornucopiacruise.ccl.feature.core.util.PasswordError
+import com.cornucopiacruise.ccl.feature.core.util.validateEmail
+import com.cornucopiacruise.ccl.feature.core.util.validateFullName
+import com.cornucopiacruise.ccl.feature.core.util.validatePassword
 
 data class RegisterState(
     val fullName: String = "",
@@ -16,20 +16,20 @@ data class RegisterState(
     val emailError: EmailError? = null,
     val passwordError: PasswordError? = null,
     val isLoading: Boolean = false
-)
+) {
+    fun hasErrors(): Boolean =
+        fullNameError != null || emailError != null || passwordError != null
 
-val RegisterState.hasErrors: Boolean
-    get() = fullNameError != null || emailError != null || passwordError != null
+    fun validate(): RegisterState {
+        val trimmedFullName = fullName.trim()
+        val trimmedEmail = email.trim()
 
-fun RegisterState.validated(): RegisterState {
-    val trimmedFullName = fullName.trim()
-    val trimmedEmail = email.trim()
-
-    return copy(
-        fullName = trimmedFullName,
-        email = trimmedEmail,
-        fullNameError = validateFullName(trimmedFullName),
-        emailError = validateEmail(trimmedEmail),
-        passwordError = validatePassword(password)
-    )
+        return copy(
+            fullName = trimmedFullName,
+            fullNameError = validateFullName(trimmedFullName),
+            email = trimmedEmail,
+            emailError = validateEmail(trimmedEmail),
+            passwordError = validatePassword(password)
+        )
+    }
 }

@@ -1,9 +1,8 @@
 package com.cornucopiacruise.ccl.feature.auth.presentation.register
 
-import com.cornucopiacruise.ccl.feature.auth.domain.model.AuthError
+import com.cornucopiacruise.ccl.feature.auth.domain.model.RegisterError
 
 sealed interface RegisterEffect {
-    data object NavigateToLogin : RegisterEffect
-    data object NavigateToVerification : RegisterEffect
-    data class ShowAuthError(val error: AuthError) : RegisterEffect
+    data object Back : RegisterEffect
+    data class ShowError(val error: RegisterError) : RegisterEffect
 }

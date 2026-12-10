@@ -2,11 +2,8 @@ package com.cornucopiacruise.ccl.feature.auth.presentation.register
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -15,44 +12,39 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import cclshift.shared.generated.resources.Res
-import cclshift.shared.generated.resources.log_in
-import cclshift.shared.generated.resources.or
-import cclshift.shared.generated.resources.register
-import com.cornucopiacruise.ccl.ui.theme.CCLShiftTheme
-import com.cornucopiacruise.ccl.ui.theme.dimens
-import com.cornucopiacruise.ccl.feature.auth.presentation.component.AppFilledButton
-import com.cornucopiacruise.ccl.feature.auth.presentation.component.AppOutlinedButton
+import cclshift.shared.generated.resources.back
+import cclshift.shared.generated.resources.next
+import com.cornucopiacruise.ccl.feature.auth.presentation.component.AuthNavigation
+import com.cornucopiacruise.ccl.feature.auth.presentation.component.AuthNavigationItem
 import com.cornucopiacruise.ccl.feature.auth.presentation.component.EmailOutlinedTextField
 import com.cornucopiacruise.ccl.feature.auth.presentation.component.FullNameOutlinedTextField
 import com.cornucopiacruise.ccl.feature.auth.presentation.component.PasswordOutlinedTextField
-import com.cornucopiacruise.ccl.feature.auth.presentation.component.TextedDivider
+import com.cornucopiacruise.ccl.feature.core.presentation.setup
+import com.cornucopiacruise.ccl.feature.core.presentation.PreviewScaffold
+import com.cornucopiacruise.ccl.ui.theme.dimens
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun RegisterUI(
     state: RegisterState,
-    snackBarHostState: SnackbarHostState,
-    onEvent: (RegisterEvent) -> Unit
+    onEvent: (RegisterEvent) -> Unit,
+    snackbarHostState: SnackbarHostState
 ) {
     Scaffold(
         snackbarHost = {
             SnackbarHost(
-                hostState = snackBarHostState,
+                hostState = snackbarHostState,
                 modifier = Modifier.imePadding()
             )
         }
     ) { paddingValues ->
         Column(
-            modifier = Modifier
-                .padding(paddingValues)
-                .fillMaxSize()
-                .imePadding()
-                .padding(MaterialTheme.dimens.screenPadding),
+            modifier = Modifier.setup(paddingValues),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.dimens.spaceXL)
         ) {
             FullNameOutlinedTextField(
                 value = state.fullName,
-                onValueChange = { onEvent(RegisterEvent.FullNameChange(it)) },
+                onValueChange = { onEvent(RegisterEvent.FullName(it)) },
                 onClear = { onEvent(RegisterEvent.ClearFullName) },
                 isError = state.fullNameError != null
             )
@@ -72,25 +64,17 @@ fun RegisterUI(
                 isError = state.passwordError != null
             )
 
-            if (state.isLoading) {
-                CircularProgressIndicator(trackColor = MaterialTheme.colorScheme.onPrimary)
-            } else {
-                AppFilledButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentText = stringResource(Res.string.register),
-                    onClick = { onEvent(RegisterEvent.RegisterClick) }
+            Spacer(modifier = Modifier.weight(1f))
+
+            AuthNavigation(
+                next = AuthNavigationItem(
+                    text = stringResource(Res.string.next),
+                    action = { onEvent(RegisterEvent.RegisterClick) }
+                ),
+                back = AuthNavigationItem(
+                    text = stringResource(Res.string.back),
+                    action = { onEvent(RegisterEvent.BackClick) }
                 )
-            }
-
-            TextedDivider(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(Res.string.or)
-            )
-
-            AppOutlinedButton(
-                modifier = Modifier.fillMaxWidth(),
-                contentText = stringResource(Res.string.log_in),
-                onClick = { onEvent(RegisterEvent.LogInClick) }
             )
         }
     }
@@ -99,11 +83,11 @@ fun RegisterUI(
 @Preview
 @Composable
 private fun RegisterUIPreview() {
-    CCLShiftTheme {
+    PreviewScaffold {
         RegisterUI(
             state = RegisterState(),
-            snackBarHostState = SnackbarHostState(),
-            onEvent = {}
+            onEvent = {},
+            snackbarHostState = SnackbarHostState()
         )
     }
 }

@@ -1,7 +1,7 @@
 package com.cornucopiacruise.ccl.feature.auth.domain.validator
 
-import com.cornucopiacruise.ccl.feature.util.PasswordError
-import com.cornucopiacruise.ccl.feature.util.validatePassword
+import com.cornucopiacruise.ccl.feature.core.util.PasswordError
+import com.cornucopiacruise.ccl.feature.core.util.validatePassword
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

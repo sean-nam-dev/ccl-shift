@@ -12,6 +12,8 @@ import cclshift.shared.generated.resources.ic_outlined_lock_24
 import cclshift.shared.generated.resources.ic_outlined_visibility_24
 import cclshift.shared.generated.resources.ic_outlined_visibility_off_24
 import cclshift.shared.generated.resources.password
+import com.cornucopiacruise.ccl.feature.core.presentation.AppOutlinedTextField
+import com.cornucopiacruise.ccl.feature.core.presentation.TrailingIcon
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -25,7 +27,7 @@ fun PasswordOutlinedTextField(
 ) {
     AppOutlinedTextField(
         value = value,
-        onValueChange = onValueChange,
+        onEmailChange = onValueChange,
         modifier = Modifier.fillMaxWidth(),
         labelText = stringResource(Res.string.password),
         leadingIconPainter = painterResource(Res.drawable.ic_outlined_lock_24),

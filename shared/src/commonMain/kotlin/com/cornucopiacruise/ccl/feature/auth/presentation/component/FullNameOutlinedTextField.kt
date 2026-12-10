@@ -10,6 +10,8 @@ import cclshift.shared.generated.resources.Res
 import cclshift.shared.generated.resources.full_name
 import cclshift.shared.generated.resources.ic_outlined_cancel_24
 import cclshift.shared.generated.resources.ic_outlined_perm_identity_24
+import com.cornucopiacruise.ccl.feature.core.presentation.AppOutlinedTextField
+import com.cornucopiacruise.ccl.feature.core.presentation.TrailingIcon
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -22,7 +24,7 @@ fun FullNameOutlinedTextField(
 ) {
     AppOutlinedTextField(
         value = value,
-        onValueChange = onValueChange,
+        onEmailChange = onValueChange,
         modifier = Modifier.fillMaxWidth(),
         labelText = stringResource(Res.string.full_name),
         leadingIconPainter = painterResource(Res.drawable.ic_outlined_perm_identity_24),

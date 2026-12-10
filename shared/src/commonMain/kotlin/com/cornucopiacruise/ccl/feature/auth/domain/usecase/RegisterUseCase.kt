@@ -1,6 +1,6 @@
 package com.cornucopiacruise.ccl.feature.auth.domain.usecase
 
-import com.cornucopiacruise.ccl.feature.auth.domain.model.AuthResult
+import com.cornucopiacruise.ccl.feature.auth.domain.model.RegisterResult
 import com.cornucopiacruise.ccl.feature.auth.domain.repository.AuthRepository
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -12,7 +12,7 @@ class RegisterUseCase(
         fullName: String,
         email: String,
         password: String
-    ): AuthResult {
+    ): RegisterResult {
         return withContext(NonCancellable) {
             authRepository.register(fullName, email, password)
         }

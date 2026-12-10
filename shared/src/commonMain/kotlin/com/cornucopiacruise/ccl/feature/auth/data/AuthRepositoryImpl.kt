@@ -1,11 +1,17 @@
 package com.cornucopiacruise.ccl.feature.auth.data
 
 import co.touchlab.kermit.Logger
-import com.cornucopiacruise.ccl.feature.auth.domain.exception.AuthException
-import com.cornucopiacruise.ccl.feature.auth.domain.model.AuthError
-import com.cornucopiacruise.ccl.feature.auth.domain.model.AuthResult
+import com.cornucopiacruise.ccl.feature.auth.domain.model.DeleteUserError
+import com.cornucopiacruise.ccl.feature.auth.domain.model.DeleteUserResult
+import com.cornucopiacruise.ccl.feature.auth.domain.model.RegisterError
+import com.cornucopiacruise.ccl.feature.auth.domain.model.RegisterResult
+import com.cornucopiacruise.ccl.feature.auth.domain.model.SignInError
+import com.cornucopiacruise.ccl.feature.auth.domain.model.SignInResult
+import com.cornucopiacruise.ccl.feature.auth.domain.model.VerifyError
+import com.cornucopiacruise.ccl.feature.auth.domain.model.VerifyResult
 import com.cornucopiacruise.ccl.feature.auth.domain.repository.AuthRepository
 import dev.gitlive.firebase.FirebaseNetworkException
+import dev.gitlive.firebase.FirebaseTooManyRequestsException
 import dev.gitlive.firebase.auth.FirebaseAuth
 import dev.gitlive.firebase.auth.FirebaseAuthInvalidCredentialsException
 import dev.gitlive.firebase.auth.FirebaseAuthInvalidUserException
@@ -13,8 +19,8 @@ import dev.gitlive.firebase.auth.FirebaseAuthUserCollisionException
 import kotlinx.coroutines.CancellationException
 
 class AuthRepositoryImpl(
-    private val firebase: FirebaseAuth,
-    logger: Logger
+    logger: Logger,
+    private val firebase: FirebaseAuth
 ) : AuthRepository {
     private val log = logger.withTag("AuthRepositoryImpl")
 
@@ -22,106 +28,132 @@ class AuthRepositoryImpl(
         fullName: String,
         email: String,
         password: String
-    ): AuthResult {
-        runCatching {
-
-        }
-        log.d { "Register action requested" }
+    ): RegisterResult {
         return try {
-            log.d { "User creation started" }
+            val user = firebase.createUserWithEmailAndPassword(email, password).user
+                ?: return RegisterResult.Failure(RegisterError.UNKNOWN)
 
-            val result = firebase.createUserWithEmailAndPassword(email, password)
-            val user = result.user ?: throw AuthException.UserDoesNotExist()
+            runSafely("updateProfile") { user.updateProfile(displayName = fullName) }
+            runSafely("sendEmailVerification") { user.sendEmailVerification() }
 
-            user.updateProfile(displayName = fullName)
-            user.sendEmailVerification()
-
-            log.i { "Success" }
-
-            AuthResult.VerificationRequired
+            RegisterResult.VerificationRequired
         } catch (e: CancellationException) {
             throw e
-        }  catch (e: AuthException.UserDoesNotExist) {
-            log.w(e) { e.message }
-            AuthResult.Failure(AuthError.USER_DOES_NOT_EXIST)
         } catch (e: FirebaseAuthUserCollisionException) {
-            log.w(e) { "Failed with email already in use" }
-            AuthResult.Failure(AuthError.EMAIL_ALREADY_IN_USE)
+            log.w(e) { "register: email already in use" }
+            RegisterResult.Failure(RegisterError.EMAIL_ALREADY_IN_USE)
         } catch (e: FirebaseNetworkException) {
-            log.w(e) { "Failed with network" }
-            AuthResult.Failure(AuthError.NETWORK)
+            log.w(e) { "register: network error" }
+            RegisterResult.Failure(RegisterError.NETWORK)
         } catch (e: Exception) {
-            log.e(e) { "Failed with unknown" }
-            AuthResult.Failure(AuthError.UNKNOWN)
+            log.e(e) { "register: unexpected error" }
+            RegisterResult.Failure(RegisterError.UNKNOWN)
         }
     }
 
-    override suspend fun login(
+    override suspend fun signIn(
         email: String,
         password: String
-    ): AuthResult {
-        log.d { "Login action requested" }
+    ): SignInResult {
         return try {
+            val user = firebase.signInWithEmailAndPassword(email, password).user
+                ?: return SignInResult.Failure(SignInError.UNKNOWN)
 
-            log.d { "Sign in started" }
-            val result = firebase.signInWithEmailAndPassword(email, password)
+            if (user.isEmailVerified) SignInResult.Success
+            else SignInResult.VerificationRequired
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: FirebaseAuthInvalidCredentialsException) {
+            log.w { "signIn: invalid credentials" }
+            SignInResult.Failure(SignInError.INVALID_CREDENTIALS)
+        } catch (e: FirebaseAuthInvalidUserException) {
+            log.w { "signIn: user not found or disabled" }
+            SignInResult.Failure(SignInError.INVALID_CREDENTIALS)
+        } catch (e: FirebaseNetworkException) {
+            log.w(e) { "signIn: network error" }
+            SignInResult.Failure(SignInError.NETWORK)
+        } catch (e: Exception) {
+            log.e(e) { "signIn: unexpected error" }
+            SignInResult.Failure(SignInError.UNKNOWN)
+        }
+    }
 
-            log.d { "User check started" }
-            val user = result.user ?: throw AuthException.UserDoesNotExist()
-            log.i { "Success" }
+    override suspend fun verify(): VerifyResult {
+        val user = firebase.currentUser
+            ?: return VerifyResult.Failure(VerifyError.UNKNOWN).also {
+                log.w { "verify: no current user" }
+            }
 
-            if (user.isEmailVerified) {
-                log.i { "Success" }
-                AuthResult.Success
+        if (user.isEmailVerified) return VerifyResult.Success
+
+        return try {
+            user.reload()
+            val fresh = firebase.currentUser
+
+            if (fresh?.isEmailVerified == true) {
+                fresh.getIdToken(true)
+                VerifyResult.Success
             } else {
-                throw AuthException.EmailIsNotVerified()
+                VerifyResult.Failure(VerifyError.EMAIL_NOT_VERIFIED)
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: AuthException.UserDoesNotExist) {
-            log.w(e) { e.message }
-            AuthResult.Failure(AuthError.USER_DOES_NOT_EXIST)
-        } catch (e: AuthException.EmailIsNotVerified) {
-            log.w(e) { e.message }
-            AuthResult.Failure(AuthError.EMAIL_IS_NOT_VERIFIED)
-        } catch (e: FirebaseAuthInvalidCredentialsException) {
-            log.w(e) { "Failed with invalid credentials" }
-            AuthResult.Failure(AuthError.INVALID_CREDENTIALS)
-        } catch (e: FirebaseAuthInvalidUserException) {
-            log.w(e) { "Failed with invalid user" }
-            AuthResult.Failure(AuthError.INVALID_CREDENTIALS)
         } catch (e: FirebaseNetworkException) {
-            log.w(e) { "Failed with network" }
-            AuthResult.Failure(AuthError.NETWORK)
+            log.w(e) { "verify: network error" }
+            VerifyResult.Failure(VerifyError.NETWORK)
         } catch (e: Exception) {
-            log.e(e) { "Failed with unknown" }
-            AuthResult.Failure(AuthError.UNKNOWN)
+            log.e(e) { "verify: unexpected error" }
+            VerifyResult.Failure(VerifyError.UNKNOWN)
         }
     }
 
-    override suspend fun resendVerification(): AuthResult {
-        log.d { "Resend action requested" }
+    override suspend fun resendVerification(): VerifyResult {
         return try {
-            log.d { "User check started" }
-            val user = firebase.currentUser ?: throw AuthException.UserDoesNotExist()
-            log.i { "Success" }
+            val user = firebase.currentUser
+                ?: return VerifyResult.Failure(VerifyError.UNKNOWN)
 
-            log.d { "Sending email verification" }
             user.sendEmailVerification()
-            log.i { "Success" }
-
-            AuthResult.VerificationRequired
+            VerifyResult.Success
         } catch (e: CancellationException) {
             throw e
-        } catch (e: AuthException.UserDoesNotExist) {
-            log.w(e) { e.message }
-            AuthResult.Failure(AuthError.USER_DOES_NOT_EXIST)
+        } catch (e: FirebaseTooManyRequestsException) {
+            log.w { "resendVerification: too many requests" }
+            VerifyResult.Failure(VerifyError.TOO_MANY_ATTEMPTS)
         } catch (e: FirebaseNetworkException) {
-            log.w(e) { "Failed with network" }
-            AuthResult.Failure(AuthError.NETWORK)
+            log.w(e) { "resendVerification: network error" }
+            VerifyResult.Failure(VerifyError.NETWORK)
         } catch (e: Exception) {
-            log.e(e) { "Failed with unknown" }
-            AuthResult.Failure(AuthError.UNKNOWN)
+            log.e(e) { "resendVerification: unexpected error" }
+            VerifyResult.Failure(VerifyError.UNKNOWN)
+        }
+    }
+
+    override suspend fun deleteUser(): DeleteUserResult {
+        return try {
+            firebase.currentUser?.delete()
+            DeleteUserResult.Success
+        } catch (e: FirebaseNetworkException) {
+            log.w(e) { "resendVerification: network error" }
+            DeleteUserResult.Failure(DeleteUserError.NETWORK)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log.w(e) { "deleteUser failed, signing out instead" }
+            runSafely("signOut") { firebase.signOut() }
+            DeleteUserResult.Failure(DeleteUserError.UNKNOWN)
+        }
+    }
+
+    private suspend fun runSafely(
+        action: String,
+        block: suspend () -> Unit
+    ) {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log.w(e) { "$action failed" }
         }
     }
 }

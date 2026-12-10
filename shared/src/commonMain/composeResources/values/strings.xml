@@ -9,13 +9,16 @@
     <string name="register">Register</string>
     <string name="log_in">Log In</string>
     <string name="or">Or</string>
-    <string name="resend_verification_to">Resend verification to</string>
+    <string name="resend_verification">Resend verification</string>
     <string name="i_verified_my_email">I verified my email</string>
 
     <string name="sign_in">Sign in</string>
     <string name="create_account">Create account</string>
     <string name="next">Next</string>
     <string name="back">Back</string>
+    <string name="done">Done</string>
+    <string name="you_have_to">You have to verify your account through the email</string>
+    <string name="email_was_sent">Email was sent</string>
 
     <string name="email_already_in_use">Email already in use</string>
     <string name="network_error">Network error</string>
@@ -23,6 +26,7 @@
     <string name="invalid_credentials">Invalid credentials</string>"
     <string name="user_with_such_email">User with such email does not exist</string>
     <string name="email_is_not_verified">Email is not verified</string>
+    <string name="too_many_attempts">Too many attempts</string>
 
     <string name="cornucopia_cruise_lines_shift">Cornucopia Cruise Lines Shift</string>
 </resources>
