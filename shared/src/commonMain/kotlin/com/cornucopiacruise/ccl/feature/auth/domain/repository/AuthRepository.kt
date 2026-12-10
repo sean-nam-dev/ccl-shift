@@ -1,9 +1,17 @@
 package com.cornucopiacruise.ccl.feature.auth.domain.repository
 
-import com.cornucopiacruise.ccl.feature.auth.domain.model.AuthResult
+import com.cornucopiacruise.ccl.feature.auth.domain.model.RegisterResult
+import com.cornucopiacruise.ccl.feature.auth.domain.model.SignInResult
+import com.cornucopiacruise.ccl.feature.auth.domain.model.VerifyResult
 
 interface AuthRepository {
-    suspend fun register(fullName: String, email: String, password: String): AuthResult
-    suspend fun login(email: String, password: String): AuthResult
-    suspend fun resendVerification(): AuthResult
+    suspend fun register(
+        fullName: String,
+        email: String,
+        password: String
+    ): RegisterResult
+    suspend fun signIn(email: String, password: String): SignInResult
+    suspend fun verify(): VerifyResult
+    suspend fun resendVerification(): VerifyResult
+    suspend fun deleteUser()
 }
