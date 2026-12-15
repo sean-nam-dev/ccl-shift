@@ -12,31 +12,30 @@ import com.cornucopiacruise.ccl.feature.auth.presentation.register.RegisterViewM
 import com.cornucopiacruise.ccl.feature.auth.presentation.signIn.SignInViewModel
 import com.cornucopiacruise.ccl.feature.auth.presentation.verify.VerifyViewModel
 import com.cornucopiacruise.ccl.feature.auth.presentation.welcome.WelcomeViewModel
-import com.cornucopiacruise.ccl.feature.core.session.data.SessionRepositoryImpl
-import com.cornucopiacruise.ccl.feature.core.session.domain.SessionRepository
-import com.cornucopiacruise.ccl.feature.core.session.domain.usecase.GetCurrentEmailUseCase
-import com.cornucopiacruise.ccl.feature.core.session.domain.usecase.ObserveAuthStateUseCase
-import com.cornucopiacruise.ccl.feature.core.session.domain.usecase.SignOutUseCase
+import com.cornucopiacruise.ccl.feature.app.data.SessionRepositoryImpl
+import com.cornucopiacruise.ccl.feature.app.domain.repository.SessionRepository
+import com.cornucopiacruise.ccl.feature.app.domain.usecase.ObserveAppStateUseCase
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.FirebaseAuth
 import dev.gitlive.firebase.auth.auth
+import dev.gitlive.firebase.firestore.FirebaseFirestore
+import dev.gitlive.firebase.firestore.firestore
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val appModule = module {
     single<FirebaseAuth> { Firebase.auth }
+    single<FirebaseFirestore> { Firebase.firestore }
 
     single<AuthRepository> { AuthRepositoryImpl(get(), get()) }
-    single<SessionRepository> { SessionRepositoryImpl(get(), get()) }
+    single<SessionRepository> { SessionRepositoryImpl(get(), get(), get()) }
 
     factoryOf(::RegisterUseCase)
     factoryOf(::ResendVerificationUseCase)
     factoryOf(::SignInUseCase)
     factoryOf(::VerifyUseCase)
-    factoryOf(::GetCurrentEmailUseCase)
-    factoryOf(::ObserveAuthStateUseCase)
-    factoryOf(::SignOutUseCase)
+    factoryOf(::ObserveAppStateUseCase)
     factoryOf(::DeleteUserUseCase)
 
     viewModelOf(::WelcomeViewModel)

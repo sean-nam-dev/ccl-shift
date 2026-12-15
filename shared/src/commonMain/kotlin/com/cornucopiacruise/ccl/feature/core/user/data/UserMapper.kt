@@ -43,11 +43,17 @@ fun UserRole.toData(): UserRoleDto =
 fun UserRoleDto.toDomain(): UserRole =
     UserRole.valueOf(name)
 
-fun UserStatus.toData(): UserStatusDto =
-    UserStatusDto(this.name)
+fun UserStatus.toData(): UserStatusDto = when (this) {
+    UserStatus.PENDING -> UserStatusDto.PENDING
+    UserStatus.ACTIVE -> UserStatusDto.ACTIVE
+    UserStatus.DISABLED -> UserStatusDto.DISABLED
+}
 
-fun UserStatusDto.toDomain(): UserStatus =
-    UserStatus.entries.firstOrNull { it.name == this.status } ?: UserStatus.PENDING
+fun UserStatusDto.toDomain(): UserStatus = when (this) {
+    UserStatusDto.PENDING -> UserStatus.PENDING
+    UserStatusDto.ACTIVE -> UserStatus.ACTIVE
+    UserStatusDto.DISABLED -> UserStatus.DISABLED
+}
 
 fun Instant.toTimeStamp(): Timestamp =
     Timestamp(

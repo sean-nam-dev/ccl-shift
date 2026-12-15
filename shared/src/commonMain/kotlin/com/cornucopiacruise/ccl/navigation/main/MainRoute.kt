@@ -1,4 +1,4 @@
-package com.cornucopiacruise.ccl.navigation
+package com.cornucopiacruise.ccl.navigation.main
 
 import kotlinx.serialization.Serializable
 
