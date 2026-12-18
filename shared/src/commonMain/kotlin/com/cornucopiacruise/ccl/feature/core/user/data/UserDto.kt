@@ -1,35 +1,39 @@
 package com.cornucopiacruise.ccl.feature.core.user.data
 
+import com.cornucopiacruise.ccl.feature.core.FirestoreCollections
 import dev.gitlive.firebase.firestore.Timestamp
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class UserDto(
-    @SerialName("fullName")
+    @SerialName(FirestoreCollections.FULL_NAME)
     val fullName: String,
 
-    @SerialName("status")
+    @SerialName(FirestoreCollections.EMAIL)
+    val email: String,
+
+    @SerialName(FirestoreCollections.PHONE)
+    val phone: String? = null,
+
+    @SerialName(FirestoreCollections.STATUS)
     val status: UserStatusDto,
 
-    @SerialName("titleId")
-    val titleId: String? = null,
-
-    @SerialName("roles")
-    val roles: Set<UserRoleDto> = emptySet(),
-
-    @SerialName("permissions")
-    val permissions: Set<UserPermissionDto> = emptySet(),
-
-    @SerialName("isHeadManager")
+    @SerialName(FirestoreCollections.IS_HEAD_MANAGER)
     val isHeadManager: Boolean = false,
 
-    @SerialName("createdAt")
+    @SerialName(FirestoreCollections.ROLES)
+    val roles: Set<RoleDto> = emptySet(),
+
+    @SerialName(FirestoreCollections.PERMISSIONS)
+    val permissions: Set<PermissionDto> = emptySet(),
+
+    @SerialName(FirestoreCollections.CREATED_AT)
     val createdAt: Timestamp? = null,
 
-    @SerialName("approvedAt")
+    @SerialName(FirestoreCollections.APPROVED_AT)
     val approvedAt: Timestamp? = null,
 
-    @SerialName("approvedBy")
+    @SerialName(FirestoreCollections.APPROVED_BY)
     val approvedBy: String? = null
 )
