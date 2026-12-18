@@ -10,6 +10,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.cornucopiacruise.ccl.feature.app.domain.AppState
+import com.cornucopiacruise.ccl.feature.main.presentation.disabled.DisabledScreen
+import com.cornucopiacruise.ccl.feature.main.presentation.pending.PendingScreen
+import com.cornucopiacruise.ccl.feature.main.presentation.profileUnavailable.ProfileUnavailableScreen
 
 @Composable
 fun MainNavHost(state: AppState.Main) {
@@ -30,15 +33,15 @@ fun MainNavHost(state: AppState.Main) {
         }
 
         composable<MainRoute.Pending> {
-            Box(modifier = Modifier.fillMaxSize().background(Color.Magenta))
+            PendingScreen()
         }
 
         composable<MainRoute.Disabled> {
-            Box(modifier = Modifier.fillMaxSize().background(Color.Green))
+            DisabledScreen()
         }
 
         composable<MainRoute.ProfileUnavailable> {
-            Box(modifier = Modifier.fillMaxSize().background(Color.Red))
+            ProfileUnavailableScreen()
         }
     }
 }

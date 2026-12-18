@@ -29,4 +29,19 @@
     <string name="too_many_attempts">Too many attempts</string>
 
     <string name="cornucopia_cruise_lines_shift">Cornucopia Cruise Lines Shift</string>
+
+    <string name="account_pending_approval">Account Pending Approval</string>
+    <string name="your_registration_was_successful">Your registration was successful!</string>
+    <string name="your_account_is_waiting_for_approval">Your account is waiting for approval from a manager. Once your role has been assigned and your account is approved, you'll be able to access CCLShift.</string>
+    <string name="we_ll_notify_you">We'll notify you when your account is ready.</string>
+
+    <string name="account_disabled">Account Disabled</string>
+    <string name="your_account_access">Your account access has been disabled.</string>
+    <string name="your_currently_dont_have">You currently don't have permission to access CCLShift. Please contact your manager for more information.</string>
+    <string name="access_restricted">Access Restricted</string>
+
+    <string name="profile_unavailable">Profile Unavailable</string>
+    <string name="we_couldnt_find">We couldn't find your employee profile.</string>
+    <string name="your_account_is_authenticated">Your account is authenticated, but your employee profile is missing or unavailable. Please contact your manager for assistance.</string>
+    <string name="profile_not_found">Profile Not Found</string>
 </resources>
