@@ -1,16 +1,18 @@
 package com.cornucopiacruise.ccl.feature.core.user.data
 
 import com.cornucopiacruise.ccl.feature.core.user.domain.User
-import com.cornucopiacruise.ccl.feature.core.user.domain.UserPermission
-import com.cornucopiacruise.ccl.feature.core.user.domain.UserRole
-import com.cornucopiacruise.ccl.feature.core.user.domain.UserStatus
+import com.cornucopiacruise.ccl.feature.core.user.domain.Permission
+import com.cornucopiacruise.ccl.feature.core.user.domain.Role
+import com.cornucopiacruise.ccl.feature.core.user.domain.Status
 import dev.gitlive.firebase.firestore.Timestamp
 import kotlin.time.Instant
 
 fun User.toData(): UserDto = UserDto(
+    uid = this.uid,
     fullName = this.fullName,
+    email = this.email,
+    phone = this.phone,
     status = this.status.toData(),
-    titleId = this.titleId,
     roles = this.roles.map { it.toData() }.toSet(),
     permissions = this.permissions.map { it.toData() }.toSet(),
     isHeadManager = this.isHeadManager,
@@ -20,9 +22,11 @@ fun User.toData(): UserDto = UserDto(
 )
 
 fun UserDto.toDomain(): User = User(
+    uid = this.uid,
     fullName = this.fullName,
+    email = this.email,
+    phone = this.phone,
     status = this.status.toDomain(),
-    titleId = this.titleId,
     roles = this.roles.map { it.toDomain() }.toSet(),
     permissions = this.permissions.map { it.toDomain() }.toSet(),
     isHeadManager = this.isHeadManager,
@@ -31,29 +35,23 @@ fun UserDto.toDomain(): User = User(
     approvedBy = this.approvedBy
 )
 
-fun UserPermission.toData(): UserPermissionDto =
-    UserPermissionDto.valueOf(name)
+fun Permission.toData(): PermissionDto =
+    PermissionDto.valueOf(name)
 
-fun UserPermissionDto.toDomain(): UserPermission =
-    UserPermission.valueOf(name)
+fun PermissionDto.toDomain(): Permission =
+    Permission.valueOf(name)
 
-fun UserRole.toData(): UserRoleDto =
-    UserRoleDto.valueOf(name)
+fun Role.toData(): RoleDto =
+    RoleDto.valueOf(name)
 
-fun UserRoleDto.toDomain(): UserRole =
-    UserRole.valueOf(name)
+fun RoleDto.toDomain(): Role =
+    Role.valueOf(name)
 
-fun UserStatus.toData(): UserStatusDto = when (this) {
-    UserStatus.PENDING -> UserStatusDto.PENDING
-    UserStatus.ACTIVE -> UserStatusDto.ACTIVE
-    UserStatus.DISABLED -> UserStatusDto.DISABLED
-}
+fun Status.toData(): UserStatusDto =
+    UserStatusDto.valueOf(name)
 
-fun UserStatusDto.toDomain(): UserStatus = when (this) {
-    UserStatusDto.PENDING -> UserStatus.PENDING
-    UserStatusDto.ACTIVE -> UserStatus.ACTIVE
-    UserStatusDto.DISABLED -> UserStatus.DISABLED
-}
+fun UserStatusDto.toDomain(): Status =
+    Status.valueOf(name)
 
 fun Instant.toTimeStamp(): Timestamp =
     Timestamp(

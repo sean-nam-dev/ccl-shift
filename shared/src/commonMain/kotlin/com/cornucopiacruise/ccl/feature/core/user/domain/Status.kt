@@ -1,6 +1,6 @@
 package com.cornucopiacruise.ccl.feature.core.user.domain
 
-enum class UserStatus {
+enum class Status {
     PENDING,
     ACTIVE,
     DISABLED
