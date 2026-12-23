@@ -10,8 +10,10 @@ import com.cornucopiacruise.ccl.feature.core.user.data.toDomain
 import com.cornucopiacruise.ccl.feature.core.user.domain.Status
 import dev.gitlive.firebase.auth.FirebaseAuth
 import dev.gitlive.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -19,6 +21,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -30,13 +33,14 @@ internal data class UserStatusDocument(
 class SessionRepositoryImpl(
     logger: Logger,
     private val firebaseAuth: FirebaseAuth,
-    private val firestore: FirebaseFirestore
+    private val firestore: FirebaseFirestore,
+    private val appScope: CoroutineScope,
 ) : SessionRepository {
     private val log = logger.withTag("SessionRepositoryImpl")
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observeAppState(): Flow<AppState> =
-        authState().flatMapLatest { auth ->
+    override fun observeAppState(): Flow<AppState> = authState()
+        .flatMapLatest { auth ->
             when (auth) {
                 AppState.Auth.Verified -> {
                     val uid = firebaseAuth.currentUser?.uid
@@ -45,7 +49,10 @@ class SessionRepositoryImpl(
                 }
                 else -> flowOf(auth)
             }
-        }.distinctUntilChanged()
+        }
+        .distinctUntilChanged()
+        .onEach { state -> log.d { "app state: $state" } }
+        .stateIn(appScope, SharingStarted.WhileSubscribed(5_000), AppState.Loading)
 
 
     private fun authState(): Flow<AppState.Auth> =
@@ -56,7 +63,7 @@ class SessionRepositoryImpl(
                 user.isEmailVerified -> AppState.Auth.Verified
                 else -> AppState.Auth.Unverified
             }
-        }.distinctUntilChanged().onEach { state -> log.d { "auth state: $state" } }
+        }.distinctUntilChanged()
 
 
     private fun mainState(uid: String): Flow<AppState.Main> =

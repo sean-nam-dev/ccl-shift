@@ -6,6 +6,8 @@ import com.cornucopiacruise.ccl.feature.auth.domain.model.SignInResult
 import com.cornucopiacruise.ccl.feature.auth.domain.model.VerifyResult
 
 interface AuthRepository {
+    val currentUserId: String?
+
     suspend fun register(
         fullName: String,
         email: String,

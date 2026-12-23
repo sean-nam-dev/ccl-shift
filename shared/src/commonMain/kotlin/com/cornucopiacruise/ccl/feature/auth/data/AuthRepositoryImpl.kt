@@ -24,6 +24,9 @@ class AuthRepositoryImpl(
 ) : AuthRepository {
     private val log = logger.withTag("AuthRepositoryImpl")
 
+    override val currentUserId: String?
+        get() = firebase.currentUser?.uid
+
     override suspend fun register(
         fullName: String,
         email: String,
