@@ -1,5 +1,7 @@
 package com.cornucopiacruise.ccl.feature.app.domain
 
+import com.cornucopiacruise.ccl.feature.core.user.domain.UserAccess
+
 sealed interface AppState {
 
     data object Loading : AppState
@@ -11,7 +13,7 @@ sealed interface AppState {
     }
 
     sealed interface Main : AppState {
-        data object Active : Main
+        data class Active(val access: UserAccess) : Main
         data object Pending : Main
         data object Disabled : Main
         data object ProfileUnavailable : Main

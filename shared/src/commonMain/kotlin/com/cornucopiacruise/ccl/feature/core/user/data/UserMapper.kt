@@ -1,7 +1,9 @@
 package com.cornucopiacruise.ccl.feature.core.user.data
 
+import com.cornucopiacruise.ccl.feature.core.user.data.dto.RoleDto
+import com.cornucopiacruise.ccl.feature.core.user.data.dto.UserDto
+import com.cornucopiacruise.ccl.feature.core.user.data.dto.UserStatusDto
 import com.cornucopiacruise.ccl.feature.core.user.domain.User
-import com.cornucopiacruise.ccl.feature.core.user.domain.Permission
 import com.cornucopiacruise.ccl.feature.core.user.domain.Role
 import com.cornucopiacruise.ccl.feature.core.user.domain.Status
 import dev.gitlive.firebase.firestore.Timestamp
@@ -14,7 +16,6 @@ fun User.toData(): UserDto = UserDto(
     phone = this.phone,
     status = this.status.toData(),
     roles = this.roles.map { it.toData() }.toSet(),
-    permissions = this.permissions.map { it.toData() }.toSet(),
     isHeadManager = this.isHeadManager,
     createdAt = this.createdAt?.toTimeStamp(),
     approvedAt = this.approvedAt?.toTimeStamp(),
@@ -28,18 +29,11 @@ fun UserDto.toDomain(): User = User(
     phone = this.phone,
     status = this.status.toDomain(),
     roles = this.roles.map { it.toDomain() }.toSet(),
-    permissions = this.permissions.map { it.toDomain() }.toSet(),
     isHeadManager = this.isHeadManager,
     createdAt = this.createdAt?.toInstant(),
     approvedAt = this.approvedAt?.toInstant(),
     approvedBy = this.approvedBy
 )
-
-fun Permission.toData(): PermissionDto =
-    PermissionDto.valueOf(name)
-
-fun PermissionDto.toDomain(): Permission =
-    Permission.valueOf(name)
 
 fun Role.toData(): RoleDto =
     RoleDto.valueOf(name)

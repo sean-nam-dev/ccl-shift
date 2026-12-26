@@ -5,7 +5,9 @@ import com.cornucopiacruise.ccl.feature.app.domain.AppState
 import com.cornucopiacruise.ccl.feature.app.domain.repository.SessionRepository
 import com.cornucopiacruise.ccl.feature.core.user.UserFields
 import com.cornucopiacruise.ccl.feature.core.FirestoreCollections
-import com.cornucopiacruise.ccl.feature.core.user.data.UserStatusDto
+import com.cornucopiacruise.ccl.feature.core.user.data.UserAccessDocument
+import com.cornucopiacruise.ccl.feature.core.user.data.dto.UserStatusDto
+import com.cornucopiacruise.ccl.feature.core.user.data.toAccess
 import com.cornucopiacruise.ccl.feature.core.user.data.toDomain
 import com.cornucopiacruise.ccl.feature.core.user.domain.Status
 import dev.gitlive.firebase.auth.FirebaseAuth
@@ -24,11 +26,6 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-
-@Serializable
-internal data class UserStatusDocument(
-    @SerialName(UserFields.STATUS) val status: UserStatusDto
-)
 
 class SessionRepositoryImpl(
     logger: Logger,
@@ -74,9 +71,10 @@ class SessionRepositoryImpl(
                 if (!snapShot.exists) {
                     AppState.Main.ProfileUnavailable
                 } else {
-                    when (snapShot.data<UserStatusDocument>().status.toDomain()) {
+                    val doc = snapShot.data<UserAccessDocument>()
+                    when (doc.status.toDomain()) {
                         Status.PENDING -> AppState.Main.Pending
-                        Status.ACTIVE -> AppState.Main.Active
+                        Status.ACTIVE -> AppState.Main.Active(doc.toAccess())
                         Status.DISABLED -> AppState.Main.Disabled
                     }
                 }

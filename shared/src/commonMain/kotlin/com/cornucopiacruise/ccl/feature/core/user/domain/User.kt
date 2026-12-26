@@ -10,7 +10,6 @@ data class User(
     val status: Status,
     val isHeadManager: Boolean,
     val roles: Set<Role>,
-    val permissions: Set<Permission>,
     val createdAt: Instant?,
     val approvedAt: Instant?,
     val approvedBy: String?

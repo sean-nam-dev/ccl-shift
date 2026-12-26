@@ -1,4 +1,4 @@
-package com.cornucopiacruise.ccl.feature.core.user.data
+package com.cornucopiacruise.ccl.feature.core.user.data.dto
 
 import com.cornucopiacruise.ccl.feature.core.user.UserFields
 import dev.gitlive.firebase.firestore.Timestamp
@@ -27,9 +27,6 @@ data class UserDto(
 
     @SerialName(UserFields.ROLES)
     val roles: Set<RoleDto> = emptySet(),
-
-    @SerialName(UserFields.PERMISSIONS)
-    val permissions: Set<PermissionDto> = emptySet(),
 
     @SerialName(UserFields.CREATED_AT)
     val createdAt: Timestamp? = null,

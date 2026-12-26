@@ -1,11 +1,6 @@
 package com.cornucopiacruise.ccl.navigation.main
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -18,10 +13,10 @@ import com.cornucopiacruise.ccl.feature.main.presentation.profileUnavailable.Pro
 fun MainNavHost(state: AppState.Main) {
     val navController = rememberNavController()
     val startDestination = when (state) {
-        AppState.Main.Active -> MainRoute.Home
-        AppState.Main.Disabled -> MainRoute.Disabled
-        AppState.Main.Pending -> MainRoute.Pending
-        AppState.Main.ProfileUnavailable -> MainRoute.ProfileUnavailable
+        is AppState.Main.Active -> MainRoute.Home
+        is AppState.Main.Disabled -> MainRoute.Disabled
+        is AppState.Main.Pending -> MainRoute.Pending
+        is AppState.Main.ProfileUnavailable -> MainRoute.ProfileUnavailable
     }
 
     NavHost(
@@ -29,7 +24,7 @@ fun MainNavHost(state: AppState.Main) {
         startDestination = startDestination
     ) {
         composable<MainRoute.Home> {
-            Box(modifier = Modifier.fillMaxSize().background(Color.Cyan))
+
         }
 
         composable<MainRoute.Pending> {

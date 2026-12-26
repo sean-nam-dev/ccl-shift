@@ -1,4 +1,4 @@
-package com.cornucopiacruise.ccl.feature.core.user.data
+package com.cornucopiacruise.ccl.feature.core.user.data.dto
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable

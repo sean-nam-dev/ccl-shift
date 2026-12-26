@@ -1,10 +1,12 @@
 package com.cornucopiacruise.ccl.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.cornucopiacruise.ccl.feature.app.domain.AppState
 import com.cornucopiacruise.ccl.feature.app.presentation.AppViewModel
+import com.cornucopiacruise.ccl.feature.core.user.presentation.LocalUserAccess
 import com.cornucopiacruise.ccl.navigation.auth.AuthNavHost
 import com.cornucopiacruise.ccl.navigation.auth.AuthRoute
 import com.cornucopiacruise.ccl.navigation.main.MainNavHost
@@ -15,9 +17,14 @@ import org.koin.compose.viewmodel.koinViewModel
 fun NavGraph(appViewModel: AppViewModel = koinViewModel()) {
     val state by appViewModel.state.collectAsState()
 
-    when (state) {
-        is AppState.Auth -> AuthNavHost(state as AppState.Auth)
-        is AppState.Main -> MainNavHost(state as AppState.Main)
-        else -> LoadingScreen()
+    when (val s = state) {
+        AppState.Loading,
+        AppState.Auth.Verified -> LoadingScreen()
+
+        is AppState.Auth -> AuthNavHost(s)
+        is AppState.Main.Active -> CompositionLocalProvider(LocalUserAccess provides s.access) {
+            MainNavHost(s)
+        }
+        is AppState.Main -> MainNavHost(s)
     }
 }

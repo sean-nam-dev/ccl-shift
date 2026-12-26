@@ -1,6 +1,7 @@
 package com.cornucopiacruise.ccl.feature.core.user.data
 
 import com.cornucopiacruise.ccl.feature.core.user.UserFields
+import com.cornucopiacruise.ccl.feature.core.user.data.dto.UserStatusDto
 import dev.gitlive.firebase.firestore.BaseTimestamp
 import dev.gitlive.firebase.firestore.Timestamp
 import kotlinx.serialization.SerialName
